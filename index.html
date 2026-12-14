@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Barrow Deeps raid plan</title>
+<meta name="claude:search" content="A raid night planner for the Barrow Deeps, the 10-player raid in WoW Forever. Pick a boss to see its abilities, the key rules and every raider's job for that fight, or pick a player to see their jobs for the whole night. Dark cavern styling with class-coloured names, like a raid leader's tactics sheet or a boss strategy addon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f141b;--bg2:#161d27;--card:#1c2531;--line:#2c3747;--ink:#ebe8e0;--mute:#9ea8b4;--acc:#7fe0ee;--warn:#ff9a62;--amy:#a98ae8}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.05;margin:0;color:var(--ink)}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+h3{font-size:20px}
+p{margin:0}
+.band{padding-block:clamp(24px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:radial-gradient(120% 140% at 85% 0%,#1d3340 0%,var(--bg) 62%);border-bottom:1px solid var(--line)}
+.sub{color:var(--mute);margin-top:10px;max-width:68ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:18px;color:var(--mute);font-size:15px}
+.facts b{color:var(--ink);font-weight:600}
+.pick{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pick label{font-weight:600;margin-right:4px}
+button{font:inherit;color:inherit;cursor:pointer}
+.chip{min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg2);font-size:15px;font-weight:600}
+.chip[aria-pressed=true]{border-color:currentColor;background:#24303f;box-shadow:inset 0 0 0 1px currentColor}
+.chip.none{color:var(--mute)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+nav.bosses{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .row{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto;scrollbar-width:thin}
+nav a{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:10px;color:var(--ink);text-decoration:none;border:1px solid transparent;font-weight:600;font-size:15px}
+nav a small{color:var(--mute);font-weight:500}
+nav a[aria-current=true]{background:var(--card);border-color:var(--acc)}
+nav a.lock{color:var(--mute)}
+.top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;color:var(--mute);font-size:15px}
+.meta b{color:var(--ink)}
+.lead{margin-top:14px;font-size:17px;max-width:68ch}
+.hot{margin-top:14px;padding:10px 14px;border-left:3px solid var(--acc);background:var(--bg2);font-size:15px;color:var(--mute)}
+.hot b{color:var(--ink)}
+.rules{display:grid;gap:10px;margin-top:18px}
+.rule{background:var(--card);border-radius:12px;padding:14px 16px}
+.rule b{display:block;font-size:17px;color:var(--acc)}
+.rule span{color:var(--mute);font-size:15px}
+.me{background:#1b2a33;border:1px solid var(--acc);border-radius:14px;padding:18px}
+.me h3{font-family:Inter,sans-serif;font-size:15px;color:var(--acc);font-weight:700}
+.me .who{font-size:22px;font-weight:700;margin-top:4px}
+.me p{margin-top:8px;font-size:17px}
+.me .all{margin-top:8px;color:var(--mute);font-size:15px}
+.hint{color:var(--mute);font-size:15px;border:1px dashed var(--line);border-radius:14px;padding:18px}
+.sec{margin-top:34px}
+.sec>h3{margin-bottom:12px}
+.abil{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px}
+.ab{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.ab header{all:unset;display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.ab b{font-size:16px}
+.ab em{font-style:normal;font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.ab em.k{color:var(--warn);border-color:var(--warn)}
+.ab p{margin-top:6px;color:var(--mute);font-size:15px}
+.ab .bar{height:4px;background:var(--line);border-radius:2px;margin-top:10px}
+.ab .bar i{display:block;height:100%;background:var(--acc);border-radius:2px}
+.ab .bl{font-size:13px;color:var(--mute);margin-top:4px}
+.jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:10px 26px}
+.role{margin-top:4px}
+.role h4{margin:0 0 6px;font-size:14px;color:var(--mute);font-weight:600}
+.job{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:12px;padding:10px 12px;border-radius:10px;border:1px solid transparent}
+.job+.job{border-top-color:var(--line);border-radius:0}
+.job.on{background:#1b2a33;border-color:var(--acc);border-radius:10px}
+.job .n{font-weight:700;line-height:1.25}
+.job .n small{display:block;color:var(--mute);font-weight:500;font-size:13px}
+.job p{font-size:15px}
+@media(max-width:520px){.job{grid-template-columns:minmax(0,1fr);gap:2px}}
+.vid{margin-top:16px;padding:14px 16px;background:#2a2118;border:1px solid var(--warn);border-radius:12px}
+.vid h4{margin:0 0 6px;color:var(--warn);font-size:15px}
+.vid ul{margin:0;padding-left:18px;font-size:15px}
+.vid li+li{margin-top:5px}
+.all-r{margin-top:12px;padding:12px 16px;background:var(--card);border-radius:12px;font-size:15px}
+.all-r b{color:var(--acc)}
+.locked{border:1px solid var(--amy);border-radius:14px;padding:18px;color:var(--mute);margin-top:18px}
+.locked b{color:var(--amy)}
+#night{background:var(--bg2);border-block:1px solid var(--line)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:14px}
+td:first-child{font-weight:700;white-space:nowrap}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:16px}
+.grp{background:var(--card);border-radius:14px;padding:16px}
+.grp h4{margin:0 0 8px;font-size:15px;color:var(--mute)}
+.pl{padding:8px 0;border-top:1px solid var(--line)}
+.pl:first-of-type{border-top:0}
+.pl .n{font-weight:700}
+.pl .n small{color:var(--mute);font-weight:500;font-size:13px;margin-left:6px}
+.pl p{color:var(--mute);font-size:14px;margin-top:2px}
+.checks{display:grid;gap:10px;margin-top:16px}
+.ck{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;padding:12px 16px;background:var(--card);border-radius:12px;font-size:15px}
+.ck b{font-size:14px}
+.ck.ok b{color:var(--acc)}.ck.w b{color:var(--warn)}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+footer a{color:var(--acc)}
+footer li{margin-top:4px}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+@media(prefers-reduced-motion:no-preference){.job,.chip,nav a{transition:background .15s,border-color .15s}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+<h1>Barrow Deeps raid plan</h1>
+<p class="sub">Tactics for each boss and every raider's job, built for tonight's 10 from the Raid-Helper roster. Pick your name to light up your jobs on every fight.</p>
+<div class="facts"><span><b>WoW Forever</b> · 10 players · level 60</span><span><b>5 of 8</b> bosses open, 3 behind the prison door</span><span>Video's order: <b>Chillhowl → Amethrax → Tangleclaw</b> from Winterspring, then <b>Khalith → Well of Sorrow</b>, the hardest, last</span></div>
+<div class="pick" id="pick"><label>I am</label></div>
+</div>
+</header>
+<nav class="bosses" aria-label="Bosses"><div class="row" id="nav"></div></nav>
+<main>
+<section class="band"><div class="wrap" id="boss"></div></section>
+<section class="band" id="night"><div class="wrap" id="nightw"></div></section>
+<section class="band" id="roster">
+<div class="wrap">
+<h2>Tonight's ten</h2>
+<p class="sub">Raid-Helper groups as signed up. Every slot still shows as unconfirmed there, so check who actually shows up before the first pull.</p>
+<div class="grid3" id="groups"></div>
+<p class="note">Suggested in-game groups: swap Faeloryia and Taxton. Then Windfury, Strength of Earth and the resistance totems all land on Group 1's melee, and Taxton's Aspect of the Wild covers both healers.</p>
+<h3 class="sec">Comp check</h3>
+<div class="checks" id="checks"></div>
+</div>
+</section>
+</main>
+<footer class="band">
+<div class="wrap">
+<p><b>Where this comes from.</b> The orange "From your video" boxes, the kill order, the positioning and the one-tank setups come from the guide video you linked (its transcript). The ability numbers and damage shares come from <a href="https://talentsforever.com/raids/barrow-deeps">Talents Forever's boss pages</a>, which draw on Warcraft Logs from week-1 kills and Method's guides, with more from <a href="https://mmonerds.com/guides/the-barrow-deeps-raid-guide-wow-forever/">MMONerds</a> and <a href="https://www.warcrafttavern.com/forever/guides/barrow-deeps/">Warcraft Tavern</a>. The numbers are level-60 tooltips from before Blizzard's 10 December hotfix, so expect a little less now. The roster comes from <a href="https://raid-helper.xyz/raidplan/1578836219377483828">Raid-Helper</a>.</p>
+<ul>
+<li>Class tools (totems, slows, cures, defensives) assume the Classic-era spellbooks behind WoW Forever's talent trees. Check anything unfamiliar in your own spellbook.</li>
+<li>On Tangleclaw the video says the totem order two ways: Fire, Water, Wind, Earth as it walks through them, then Fire, Wind, Water, Earth in its recap. The page uses the recap order, which the written guides share, with trapped healers freed straight after Fire.</li>
+<li>Nobody has killed the three prison bosses yet. Their notes come from datamined game files and are a preview only.</li>
+</ul>
+</div>
+</footer>
+<script>
+{
+const C={Warrior:'#C69B6D',Rogue:'#FFF468',Hunter:'#AAD372',Druid:'#FF7C0A',Shaman:'#3d95f5',Priest:'#FFFFFF',Mage:'#3FC7EB'};
+const P=[
+{id:'ionum',n:'Ionum',c:'Warrior',s:'Protection',r:'Tank',g:1,k:'Main tank. Shield Wall, Last Stand, Shield Block, Taunt, Hamstring.'},
+{id:'strid',n:'Strid/Emske',c:'Rogue',s:'Combat',r:'Melee',g:1,k:'Blade Flurry, Adrenaline Rush, Sprint, Crippling Poison, Kick.'},
+{id:'taxton',n:'Taxton',c:'Hunter',s:'Beast Mastery',r:'Ranged',g:1,k:'Aspect of the Wild (Nature resistance), Concussive Shot, Feign Death, pet.'},
+{id:'draevon',n:'Draevon',c:'Warrior',s:'Fury',r:'Melee',g:1,k:'Battle Shout, Death Wish, Recklessness, Hamstring, Intercept, Whirlwind.'},
+{id:'fenvyr',n:'Fenvyr/Evarinthae',c:'Rogue',s:'Subtlety',r:'Melee',g:1,k:'Sprint, Evasion, Crippling Poison, Kick.'},
+{id:'treeborne',n:'Treeborne / Moe Koe',c:'Druid',s:'Guardian',r:'Tank',g:2,k:'Off-tank. Gift of the Wild (all resistances), Cure and Abolish Poison, Innervate, Growl, Challenging Roar.'},
+{id:'faeloryia',n:'Faeloryia',c:'Shaman',s:'Enhancement',r:'Melee',g:2,k:'Windfury, Strength of Earth, Frost, Fire and Nature Resistance Totems, Poison Cleansing Totem, Cure Poison, Frost Shock, Earthbind.'},
+{id:'mae',n:'Maé',c:'Priest',s:'Holy',r:'Healer',g:2,k:'Tank healer. Fortitude, Power Word: Shield, Renew, Greater Heal.'},
+{id:'pip',n:'Pip',c:'Mage',s:'Frost',r:'Ranged',g:2,k:'Arcane Intellect, Frostbolt slow, Frost Nova, Cone of Cold, Blink, Ice Block, Remove Lesser Curse.'},
+{id:'viktus',n:'Viktus',c:'Priest',s:'Holy',r:'Healer',g:2,k:'Raid healer. Prayer of Healing, Renew, Inner Focus, Power Word: Shield.'},
+{id:'hotse',n:'Hotseknots',c:'Warrior',s:'Fury',r:'Melee',g:3,k:'Bench. Same kit as Draevon.'}
+];
+const ROLES=['Tank','Healer','Melee','Ranged'];
+const B=[
+{id:'chillhowl',n:'Chillhowl',room:'Shimmering Cavern · first boss through the Winterspring door',wipe:80,kill:'3:25',
+lead:'A frost yeti. Three times a fight Frigid Squall drags the raid in while his Blizzard falls, then Furious Smash hits everyone within 20 yards the moment it ends. Run out against the pull, keep 5 yards apart all fight, and the tanks trade him as Bitter Cold stacks up. Ice slowly fills the room, so it is a soft damage check too.',
+hot:'20% less health, 25% weaker swings, Blizzard 10% weaker, and each stalagmite now hits only once.',
+vid:['Type /range 5 in DBM to see who is too close: everyone 5 yards apart.','Turn on target-of-target in your game settings to see who Snowlder Toss is aimed at. If it\'s you, step left or right, or forward or back if there\'s room.','Snowlder Toss hits for about 3,000, over half a cloth wearer\'s health. Moving out of it comes before your DPS.','Swap tanks somewhere between 10 and 15 stacks. Bitter Cold never falls off, not even with an immunity. Save the big defensives for above 10.','Give the shard to someone who raids with you every week.'],
+rules:[['Run out against the pull','Be 20 yards out before the Frigid Squall channel ends, or Furious Smash flattens you. Three times a fight.'],['Spread 5 yards, watch the snowball','Stalagmites splash anyone near their target. If Snowlder Toss is aimed at you, sidestep it before anything else.'],['Swap tanks at 10 to 15 stacks','Every Rime Slam adds a Bitter Cold stack, 2% more damage each time, and it never falls off.']],
+ab:[['Stalagmite Upheaval','Kills most',35,'About 1,560 Frost bursts up under a random player and splashes anyone within 5 yards. It was the top killer before the hotfix. Stay spread and stay topped up.'],['Blizzard','Move',29,'Falls around him during Frigid Squall: about 700 Frost every 2 seconds for about 10 seconds. Running out against the pull gets you out of it.'],['Frigid Squall','Move',0,'His big ability, three times a fight. He channels and drags everyone toward him. Run away the whole time.'],['Furious Smash','Move',0,'Lands as Squall ends: about 2,500 Frost to everyone within 20 yards, and it leaves Snowdrift ice where he stands.'],['Rime Slam + Bitter Cold','Tank',11,'1 second cast, about 2,190 Frost on the tank. Each slam leaves a stack, +2% to the next, and nothing removes it.'],['Snowlder Toss','Sidestep',3,'Aimed at one player: about 3,000 Frost to everyone within 5 yards of the spot. Use target-of-target to see who it is, and step out sideways.'],['Snowdrift','Move',0,'Ice left after each Smash, about 1,250 Frost every 2 seconds. The tank drags him to clean ground every time, and the room slowly fills.']],
+all:'5 yards apart (/range 5). When Frigid Squall starts, turn and run straight out. If Snowlder Toss is aimed at you, sidestep before anything else.',
+j:{
+ionum:'Start on him. Tank near the room\'s edge and drag him onto clean ground after every Furious Smash. Treeborne taunts when you\'re at 10 to 15 Bitter Cold stacks, and you take him back at the same point. Save Shield Wall and Last Stand for when you\'re above 10 stacks.',
+treeborne:'Off-tank. Growl when Ionum reaches 10 to 15 Bitter Cold stacks, then follow the same rules: edge of the room, dragged to clean ground after every Smash. Save Frenzied Regeneration for above 10 stacks. While Ionum has him, DPS from 5 yards apart and run out on Squall. Dash helps you get out.',
+strid:'Melee, 5 yards from the next player. When Frigid Squall starts, run out at once. Sprint beats the pull. Watch target-of-target for Snowlder Toss and sidestep it. Save Adrenaline Rush for when he is parked on clean ground.',
+fenvyr:'Melee, 5 yards from the next player. Sprint out as soon as Frigid Squall starts, and be 20 yards out when it ends. Sidestep Snowlder Toss when it\'s aimed at you.',
+draevon:'Melee, 5 yards from the next player. Run out on Squall early, which takes pressure off the healers. After the Smash, Intercept back in. Sidestep Snowlder Toss when it\'s aimed at you.',
+faeloryia:'Drop a Frost Resistance Totem for the melee group: every hit here is Frost. Spread 5 yards and run out on Squall early (Ghost Wolf if you\'re slow). Drop a Healing Stream Totem when you\'re back.',
+taxton:'Stand 25+ yards out and spread wide, so Squall only costs a few steps. Set your pet to passive or call it back as Squall starts, so Smash doesn\'t flatten it. Sidestep Snowlder Toss.',
+pip:'Stand 25+ yards out and spread. Blink out if the pull catches you. If you\'re caught at low health when Smash lands, Ice Block it. Snowlder Toss can take over half your health, so sidestep it first and cast second.',
+mae:'Tank healer. Follow the Rime Slams through the swaps: about 2,190 Frost a slam, 2% more per stack, and it never clears. Shield the tank who is about to take over.',
+viktus:'Raid healer. Keep everyone topped up: Snowlder Toss hits for about 3,000 and stalagmites land on random players. Renew everyone before each Frigid Squall, because Blizzard ticks while they run. Prayer of Healing after each Smash.',
+hotse:'Bench. If you swap in for a melee player, follow the melee rules: 5 yards apart, run out on Squall, sidestep the snowball.'
+}},
+{id:'amethrax',n:'Amethrax',room:'Shimmering Cavern · straight on after Chillhowl',wipe:70,kill:'3:36',
+lead:'A crystal golem. Easy once you know the dance. The main tank holds him with their back to the wall, and everyone else, off-tank included, stacks behind him toward the middle of the room. He runs one loop all fight: two Geode Pulses, a big crystal where he stands, then three Crystal Breakers in a row. Each Breaker wipes the tank\'s threat, so tanks swap on every Breaker. Each crystal eats floor, so kill him before you run out of wall.',
+hot:'25% weaker swings and a 10% weaker Geode Pulse.',
+vid:['Only the main tank ever stands in front of him. Everyone else, off-tank included, stacks behind him toward the middle of the room.','Pick clockwise or anticlockwise before the pull and tell everyone. When a crystal grows under him, the tank drags him one spot along the wall in that direction.','Swap on every single Breaker. The off-tank hits Taunt the instant it lands. A tank who has eaten two or three uses a big defensive on the second or third.','If a taunt misses, he turns and runs at ranged and healers. Fade, Feign Death and Blink until a tank picks him back up.','Healers: top everyone up between the two Pulses, and pre-heal the tank before each Breaker.'],
+rules:[['Back to the wall, raid behind','Only the main tank in front. The Breaker launches the tank across the room unless there\'s a wall behind them.'],['Taunt on every Breaker','Each Breaker wipes threat. Jagged Wounds makes the next punch on that tank 50% harder for 20 seconds.'],['Shuffle one spot along the wall','Each crystal hurts anyone near it. Move him the way you agreed before the pull, and kill him before the room runs out.']],
+ab:[['Geode Pulse','Healers',45,'Two per loop. 1.9 second cast: about 1,125 Arcane to everyone, then 140 every second for 5 seconds. The gems around the room burst at the same time.'],['Crystal Breaker','Kills most',13,'Three in a row. 1 second frontal punch: about 7,810 Physical, knocks the tank across the room, wipes their threat and leaves Jagged Wounds (+50% to the next punch for 20 seconds).'],['Unstable Amethyst','Move',6,'The big crystal he grows where he stands: about 625 Arcane a second to anyone close. It grows from 6% of the damage in a quick kill to 21% in a slow one.'],['Attunement and Expulsion','Loop',0,'The casts that drop each crystal, 3 to 6 Attunements and 2 to 5 Expulsions a kill. More crystals means less room.']],
+all:'Only the main tank in front. Everyone else stacks behind him toward the middle. When a crystal grows, everyone moves one spot along the wall in the agreed direction. Gift of the Wild up for the Arcane resistance.',
+j:{
+ionum:'Start on him with your back to the wall, so the Breaker can\'t launch you across the room, and face him away from the raid. Treeborne taunts the instant a Breaker lands on you, and you taunt back the instant one lands on Treeborne. Use Shield Wall on the second or third Breaker you eat. When a crystal grows, drag him one spot along the wall in the agreed direction.',
+treeborne:'Stand behind him with the raid, not beside the tank. Growl the instant a Breaker lands on Ionum, then take the next one with your back to the wall. Swap on every Breaker. Use Frenzied Regeneration or a health potion on the second or third you eat. Gift of the Wild before the pull for the Arcane resistance.',
+strid:'Hit him from behind, never the front. When a crystal grows, move one spot along the wall with the raid. Push damage, because a slow kill runs out of room. If a taunt misses and he turns, Vanish or Evasion.',
+fenvyr:'Behind him only. Move one spot along the wall with the raid after each crystal. Full damage: the room is the timer. Vanish if he turns on you after a missed taunt.',
+draevon:'Behind him only. Move with the raid after each crystal. Death Wish and Recklessness early, since the fight only gets harder as the room fills.',
+faeloryia:'Behind him only. Windfury and Strength of Earth for the melee, and Healing Stream Totem for the Pulses. Move with the raid after each crystal, and drop your totems again after each move.',
+taxton:'Stack well behind him with the ranged and move one spot after each crystal. Keep your pet behind him. If a taunt misses and he runs at you, Feign Death.',
+pip:'Stack well behind him and move one spot after each crystal. Full damage all fight. If a taunt misses and he heads for you, Blink away. Ice Block if he connects.',
+mae:'Tank healer for both tanks through every swap. Pre-heal and Shield whoever is about to take a Breaker: about 7,810, plus 50% on a tank who still has Jagged Wounds. Fade if he turns on you after a missed taunt.',
+viktus:'Raid healer. Top everyone up in the gap between the two Pulses, and Prayer of Healing as the ticks finish. Watch anyone who lingers near a crystal. Fade if he comes for you after a missed taunt.',
+hotse:'Bench. As a swap-in: behind him only, and move with the raid after each crystal.'
+}},
+{id:'elder-tangleclaw',n:'Elder Tangleclaw',room:'Lair of the Seer · down the furbolg tunnels',wipe:77,kill:'5:39',
+lead:'A furbolg shaman. The boss is easy, but his totems wipe raids, so it\'s a target-priority fight with one tank. He drops two random totems at a time. Switch to them at once, single-target only: Fire first. Break anyone trapped in a water bubble, healers first. At 30% all four totems stand at once, so that\'s where every cooldown goes.',
+hot:'20% less health on him, his totems and the Crushing Waters bubble. His swings hit 25% softer, and they were nearly half of all damage.',
+vid:['One tank is enough, with no swaps. An extra DPS on the totems means they die faster and the raid takes less damage.','Tank him in the middle with melee behind him. Everyone else stands in a circle around him, 5 to 8 yards apart (/range 5 or /range 8 in DBM).','No AoE at all, and no stray Multi-Shots. Leave the Rumblers to the tank: they vanish when the Earth totem dies.','Killing the Water totem does not free a bubbled player. Break the bubble itself and heal them while they\'re in it. Ranged free healers first. Melee break anyone trapped in melee range, the tank included.','At 30%, use everything: cooldowns, damage potions, defensives, healing potions, Healthstones. Fire Protection Potions help soak the raid damage.','If it goes badly, run back to the entrance you came in by to reset the fight.'],
+rules:[['Totems first, single-target only','Fire, then Wind, then Water, then Earth, every time. Bubbles on healers come before everything except Fire.'],['Spread 5 to 8 yards in a circle','Chain Lightning hits for about 30% of a cloth wearer\'s health and jumps to up to 5 players standing close.'],['Everything at 30%','Totemic Resurgence stands all four totems up at once. Raids that wipe usually die with about a quarter of his health left.']],
+ab:[['His melee','Tank',46,'Nearly half of all damage taken, and far worse while the Wind totem stands.'],['Chain Lightning','Spread',21,'3 second cast, about 2,000 Nature (about 30% of a cloth wearer), jumping to up to 5 nearby players. 16 to 22 casts a kill.'],['Flame Nova (Fire totem)','Kill first',20,'About 510 Fire to everyone, each pulse 20% stronger than the last. Leave it up and you wipe.'],['Call of the Earth (Earth totem)','Last',11,'4 Earthen Rumblers, then one more every 5 seconds until the totem dies. The tank holds them. They vanish with the totem.'],['Crushing Waters (Water totem)','Break it',7,'Bubbles a player, who takes damage and can\'t act. Killing the totem doesn\'t free them: break the bubble.'],['Furious Assault (Wind totem)','Tank',0,'While Wind stands, every swing makes him 10% faster. Tanks save defensives for it.'],['Totemic Resurgence','At 30%',0,'All four totems at once, then back to two at a time.']],
+all:'Circle around him, 5 to 8 yards apart. Switch to each totem the moment it lands, single-target only: Fire, Wind, Water, Earth. No AoE, no Multi-Shot. At 30%, use everything.',
+j:{
+ionum:'The only tank. Tank him in the middle of the room and grab the Rumblers when the Earth totem drops (Challenging Shout if they scatter). Save Shield Wall and Last Stand for while the Wind totem is up, and keep one for 30%.',
+treeborne:'One tank is enough here, so go Cat Form and put single-target damage on the totems in order. If Rumblers break loose onto healers, shift to bear and Growl them back to Ionum. Gift of the Wild before the pull. Innervate a priest at 30%.',
+strid:'Melee behind him. Switch to each totem as it lands, Fire first, single-target only: no Blade Flurry. Stay on the Fire totem, and break bubbles in melee range, the tank\'s included. Adrenaline Rush and potions at 30%.',
+fenvyr:'Melee behind him. Totems in order, Fire first. Break any bubble in melee range. Cooldowns and an Agility potion at 30%.',
+draevon:'Melee behind him. Totems in order, Fire first. No Whirlwind or Cleave. Break bubbles in melee range. Death Wish, Recklessness and potions at 30%.',
+faeloryia:'Melee behind him. Fire Resistance Totem while the Fire totem stands, Nature Resistance Totem against Chain Lightning. Stormstrike the Fire totem first, then the rest in order. At 30%, Chain Heal if the priests fall behind.',
+taxton:'Ranged circle, 5 to 8 yards from everyone. No Multi-Shot. Free bubbled healers first, then totems in order. Aspect of the Wild for your group\'s Nature resistance. Set your pet to stay off the boss and on the totems.',
+pip:'Ranged circle, 5 to 8 yards from everyone. Free bubbled healers first, then totems in order, Frostbolt only: no Blizzard, no Frost Nova. Use Ice Block if Chain Lightning and Flame Nova stack up on you at 30%.',
+mae:'Healers split the ring between them, so check both of you are in range of everyone. You cover the tank side: Ionum is the only tank, and Wind stacks make him spike. Shield ahead of them. If you get bubbled, call it at once.',
+viktus:'You cover the far side of the ring: check range on everyone. Flame Nova grows 20% a pulse, so the longer Fire lives the harder you work. Prayer of Healing after each Chain Lightning. Heal anyone in a bubble. Inner Focus and a mana potion for 30%.',
+hotse:'Bench. This fight wants single-target DPS more than a second tank, so you\'re a good swap-in here: totems in order, everything at 30%.'
+}},
+{id:'khalith-the-dreadspinner',n:'Khalith the Dreadspinner',room:'Silken Hollow · webbed room past the Well of Sorrow',wipe:76,kill:'3:42',
+lead:'Two spiders and one tank. The tank parks Broodweaver Arrax, the big one, in the middle of the room and never moves it. Khalith, the little orange one, can\'t be tanked: it fixates someone for about 20 seconds, then picks the next. The fixated player runs circles around Arrax, so the melee cleave both. Ruinous Blight is what kills raids: no cast bar, raid-wide damage and a poison. Bring both spiders down together.',
+hot:'10% less health on both spiders and 25% weaker swings. Ruinous Blight\'s first hit is 10% weaker. The poison after it is unchanged.',
+vid:['One tank on Arrax, parked in the middle of the room and never moved.','Give one person the job of keeping Khalith slowed all fight. Everyone else with a slow backs them up.','Ruinous Blight has no cast bar, so keep everyone topped up at all times. Nature Resistance Potions help.','Dreadful Pierce comes about every 15 seconds for about 9,000 before armor. Use a defensive or Shield on every single cast. If it lines up with a Blight, that\'s usually a wipe.','Stay off the white webs. Ranged stand on the outer circle.'],
+rules:[['Kill them together','If one dies first, the other enrages and it gets rough. Arrax has about half again Khalith\'s health.'],['Topped up for every Blight','No cast bar. About 2,000 Nature to everyone, then 15 seconds of poison. Cleanse it fast.'],['Fixated? Circle Arrax','Run laps around Arrax, keeping Khalith close and slowed, so the melee can cleave both.']],
+ab:[['Ruinous Blight','Kills most',61,'No cast bar. About 2,110 Nature to everyone, then a Poison doing 375 every 3 seconds for 15 seconds, 6 to 8 times a kill. Shamans and Druids cure it. Priests can\'t.'],['Dreadful Pierce','Tank',9,'Arrax\'s 2 second cast about every 15 seconds: about 9,000 to 9,400 Physical on its tank.'],['Fixate','Move',0,'Khalith chases one player for about 20 seconds, then picks another almost at once.'],['Binding Webs','Move',0,'White webs on the floor slow anyone in them by 30%. Stay off them.'],['Coiled Gallows','Free them',0,'If Khalith catches you, you\'re cocooned until the raid breaks you out.']],
+all:'Cleave both spiders down together. The raid leader calls both health numbers. Ranged stand on the outer circle. If Khalith fixates you, run circles around Arrax over clean floor, off the webs. Break cocoons at once.',
+j:{
+ionum:'The only tank. Park Broodweaver Arrax in the middle of the room and don\'t move it. Use Shield Block or a defensive on every Dreadful Pierce (2 second cast, about every 15 seconds), above all when one lines up with a Ruinous Blight. Hamstring Khalith when it runs past.',
+treeborne:'One tank is enough, so you\'re the second poison curer. After each Blight, Abolish Poison on whoever is lowest, starting with the players outside Faeloryia\'s party: her totem only covers her own group. Innervate a priest mid-fight. If Ionum dies, go bear and take Arrax.',
+strid:'Crippling Poison on one weapon to back up Pip\'s slow. Blade Flurry is perfect here: hit both spiders while Khalith circles Arrax. Sprint if you\'re fixated.',
+fenvyr:'Crippling Poison on one weapon to back up Pip\'s slow. Keep both spiders even. Sprint around Arrax if you\'re fixated.',
+draevon:'Hamstring Khalith every time it comes past, as backup slow. Whirlwind and Cleave both spiders. If you\'re fixated, run laps around Arrax.',
+faeloryia:'Poison Cleansing Totem for your group, and Cure Poison on anyone outside your party that Treeborne hasn\'t reached. Nature Resistance Totem in place of Windfury. Earthbind Totem near Arrax as a backup slow for Khalith.',
+taxton:'Outer circle. Concussive Shot on Khalith if Pip\'s slow drops. DPS whichever spider the leader calls. If you\'re fixated, run around Arrax. Help break cocoons.',
+pip:'Slow duty: you keep Khalith slowed the whole fight. Frostbolt it nonstop, and Cone of Cold or Frost Nova when it closes on someone. Say in voice if you need a backup. Blink if you\'re fixated, and break cocoons first.',
+mae:'Arrax tank healer. Shield Ionum and have a big heal landing for every 2 second Dreadful Pierce cast, about every 15 seconds. Watch hardest when a Blight lands at the same time.',
+viktus:'Raid healer. Blight has no cast bar, so keep everyone topped up at all times: the hit plus 15 seconds of poison kills anyone who starts low. Prayer of Healing straight after each one. You can\'t cure poison, so call out who needs it.',
+hotse:'Bench. As a swap-in: Hamstring Khalith and split damage evenly.'
+}},
+{id:'well-of-sorrow',n:'Well of Sorrow',room:'Fungi Forest · first boss through the Mount Hyjal door',wipe:80,kill:'3:50',
+lead:'The hardest of the five, so the video saves it for last once you\'re geared from the others. It\'s a DPS race against a hard 4 minute enrage. Most kills use one tank, for the extra damage. Power Overwhelming turns three players into gods, with free spells, haste and big damage, but they pulse damage onto anyone near them. Hold it as long as the healers can keep you up, clear it in a green puddle when called, and burn him below 30%.',
+hot:'20% less health on the Well and the Corrupted Tears. Power Overwhelming does 20% less per stack.',
+vid:['One tank on the boss on the left side of the room, and he never leaves melee range. If nobody is in melee range, Violent Swell hits the whole raid.','Power Overwhelming picks three players: more haste and huge damage, a bit like Vaelastrasz in Blackwing Lair. If it\'s you, don\'t stand on people.','The Tears love running at healers. Tank them fast (a warrior DPS can help taunt them in) and keep them apart. If two puddles overlap, stepping in uses up both.','A puddle clears your stacks, and you can\'t get Power Overwhelming again for 30 seconds. Healers with it have infinite mana, so blast heals.','At 30%, stop clearing and use every cooldown. Execute classes go all out.','Frost resistance helps against Hydraulic Press: Frost Protection Potions and totems.'],
+rules:[['Race the 4 minute enrage','Typical kills land at about 3:50, right at the enrage. At 30%, stop clearing and use everything.'],['Tank never leaves melee','If nobody is in melee range, Violent Swell hits the whole raid for about 940 Frost, over and over.'],['Spread 8 yards, puddle on call','Power Overwhelming pulses onto anyone nearby. Clear it in a green puddle only when the healers call it.']],
+ab:[['Power Overwhelming','Spread',51,'On three players: free spells, haste and huge damage, but a Frost pulse on them and everyone within 8 yards every 3 seconds, harder with each stack. A green puddle clears it and blocks it for 30 seconds.'],['Merciless Flood','Healers',21,'2 second cast, about 1,480 to 1,640 Frost to everyone, about 7 times a kill.'],['Corrupted Tears','Adds',9,'Three adds between waves. They run at healers. Each dead Tear leaves a green Fel-Drenched puddle.'],['Hydraulic Press','Tank',5,'A big Frost hit on the tank, about 2,810.'],['Violent Swell','Keep melee',0,'About 940 Frost to everyone, repeated whenever nobody is in melee range.'],['Enrage','4:00',0,'150% faster swings and much bigger hits. If he isn\'t nearly dead, it\'s a wipe.']],
+all:'Melee spread around him, ranged further back, 8 yards apart (/range 8). With Power Overwhelming, don\'t stand on people. Clear it in a puddle only when called. Below 30%, stop clearing and burn.',
+j:{
+ionum:'The only boss tank. Tank him on the left side and never leave melee range. Hydraulic Press is a big Frost hit, so drink a Frost Protection Potion. Grab the Tears fast if Treeborne can\'t reach them.',
+treeborne:'Most kills use one tank, so you DPS in Cat Form. When each wave of three Tears spawns, go bear and Growl them off the healers fast. Hold them apart so their puddles don\'t overlap. If the raid leader wants the extra damage, Hotseknots can take your spot.',
+strid:'Spread around him, 8 yards from other melee. Hold the buff if you get it and clear in a puddle only when called. Blade Flurry when the Tears are near the boss. Adrenaline Rush at 30%.',
+fenvyr:'Spread around him, 8 yards from other melee. Clear only when called. Everything at 30%.',
+draevon:'Spread around him, 8 yards from other melee. Help taunt Tears into melee when they run at healers (Mocking Blow). Below 30% you\'re an execute class: Death Wish, Recklessness and Execute spam.',
+faeloryia:'Frost Resistance Totem for the melee group, against Hydraulic Press and the Frost pulses. 8 yards from other melee. With Power Overwhelming, your shocks are free, so Frost Shock and Earth Shock on cooldown.',
+taxton:'Ranged, further back, 8 yards apart. With Power Overwhelming your shots cost nothing, so hold it and push hard. Bestial Wrath and potions at 30%.',
+pip:'Ranged, further back, 8 yards from everyone. With Power Overwhelming every Frostbolt is free, so cast nonstop and clear only when called. Everything at 30%.',
+mae:'Tank and raid healer. Steady heals on Ionum for Hydraulic Press. Top everyone up before each Merciless Flood (2 second cast). With Power Overwhelming you have infinite mana, so blast heals.',
+viktus:'Raid healer. Top everyone up before each Merciless Flood. Be loud in voice: call the clears by name when someone\'s stacks get too heavy. With Power Overwhelming you have infinite mana, so blast heals. Below 30% nobody clears, so heal through it.',
+hotse:'Bench. Most kills here use one tank, so this is the fight to swap you in for Treeborne if the raid leader wants a sixth DPS. You\'re an execute class below 30%, and you can help taunt the Tears.'
+}},
+{id:'dellynar-songwood',n:'Del\'lynar Songwood',locked:1,room:'Vord\'anaar Prison',
+lead:'An arcane caster with mirror images, a chasing orb and a raid-wide Time Stop, going by the game files.',
+ab:[['Arcane Orb','',0,'Flies at a player with 4 charges. Each player it touches takes about 780 Arcane and uses up a charge. Whatever charges are left hit the whole raid, so expect to soak it with several players.'],['Time Stop','',0,'Stuns the whole raid for 12 seconds.'],['Inexorable Advance','',0,'He blinks and blasts everyone within 10 yards of him and of each image for about 2,800 Arcane.'],['Runic Tempest','',0,'A rune on a player for 12 seconds: about 620 Arcane to everyone within 5 yards of them.'],['Overflowing Mana','',0,'Arcane pools that hit for about 620 every half second.'],['Astral Presence','',0,'His Arcane Images can\'t be hurt.']]},
+{id:'ravus-and-darlissa',n:'Ravus and Darlissa',locked:1,room:'Vord\'anaar Prison',
+lead:'An incubus and a succubus bound together who charm players to their side, going by the game files.',
+ab:[['Primal Attraction','',0,'Players are drawn to walk to a boss from up to 40 yards away. Whoever reaches one becomes Love Crazed (charmed).'],['Subjects','',0,'Each boss grows stronger for every charmed player, and they enrage at seven.'],['Love Crazed','',0,'The charmed state: 50% attack speed and more damage.'],['Eternal Bondage','',0,'Binds the pair together, possibly with shared health. Not confirmed until someone kills them.']]},
+{id:'sonya-darkhallow',n:'Sonya Darkhallow',locked:1,room:'Vord\'anaar Prison · likely the last boss',
+lead:'The Fallen Warden. Going by the game files: knives, shadow waves that knock you back, and pools to stay out of.',
+ab:[['Fan of Knives','',0,'About 2,650 Physical to everyone around her, then a bleed every 3 seconds for 15 seconds.'],['Shadowstep','',0,'She appears beside a player and sends a shadow wave at their spot for about 2,340 Shadow.'],['Shadow Barrage','',0,'3 second cast: a ring of knives for about 2,970 Shadow with a knockback, leaving a pool.'],['Shadow Pool','',0,'About 470 Shadow every second while you stand in it.'],['Shadow Wave','',0,'2 second channel: Shadow damage within 30 yards, with a knockback.'],['Enveloping Shadows','',0,'3 second cast that covers her and the raid, then a barrage of knives at one player\'s spot.']]}
+];
+const CHECKS=[
+['ok','Tanks','Two: Ionum (Protection Warrior) and Treeborne (Guardian Druid). Only Chillhowl and Amethrax need two tanks. The video runs Tangleclaw, Khalith and Well of Sorrow with one tank. That frees Treeborne for Cat Form damage, poison cures, or grabbing the Tears.'],
+['w','Healers','Two, both Holy Priests. The guides suggest 2 to 3. Expect pressure on Khalith (Blight is 61% of the damage) and at 30% on Tangleclaw. Faeloryia (Chain Heal, Healing Stream) and Treeborne (when not tanking) are the backup heals.'],
+['w','Poison','No Paladin, and Priests can\'t cure poison. On Khalith only Faeloryia (Cure Poison, Poison Cleansing Totem) and Treeborne (Abolish Poison) can remove Ruinous Blight.'],
+['ok','Slows','Plenty for Khalith: Crippling Poison (Strid, Fenvyr), Hamstring (Draevon, Ionum), Frost Shock and Earthbind (Faeloryia), Frostbolt and Cone of Cold (Pip), Concussive Shot (Taxton).'],
+['ok','Resists','Gift of the Wild (all schools, helps on Amethrax\'s Arcane), shaman totems for Frost (Chillhowl, Well), Fire and Nature (Tangleclaw, Khalith), and Aspect of the Wild (Nature).'],
+['w','Melee','Six players in melee range: both tanks, Strid, Fenvyr, Draevon and Faeloryia. Chillhowl\'s run-out and the 8-yard spread on Well of Sorrow are where the melee get punished.'],
+['ok','Bench','Hotseknots (Fury Warrior). Swap him in for any melee player who doesn\'t show. On the one-tank fights the raid leader can also swap him in for Treeborne, for more single-target damage on Tangleclaw\'s totems or execute damage on Well of Sorrow.'],
+['ok','Prep','Bring Fire Protection Potions (Tangleclaw), Nature Resistance Potions (Khalith), Frost Protection Potions (Well of Sorrow), healing potions and Healthstones. Set up DBM /range, and turn on target-of-target. Flask of Natural Accuracy gives +2% hit in the Barrow Deeps. Farm trash first: it gives Watchers reputation up to Friendly, the first step toward the prison door.']
+];
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+let me=null;try{me=localStorage.getItem('bd-me')}catch(e){}
+if(me&&!byId[me])me=null;
+const nm=p=>`<span style="color:${C[p.c]}">${p.n}</span>`;
+const pick=document.getElementById('pick');
+function drawPick(){
+pick.innerHTML='<label>I am</label>'+P.map(p=>`<button class="chip" data-p="${p.id}" style="color:${C[p.c]}" aria-pressed="${me===p.id}">${p.n}</button>`).join('')+`<button class="chip none" data-p="" aria-pressed="${!me}">Nobody, show all</button>`;
+}
+pick.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;me=b.dataset.p||null;try{me?localStorage.setItem('bd-me',me):localStorage.removeItem('bd-me')}catch(e){}render()});
+const nav=document.getElementById('nav');
+function cur(){const h=location.hash.slice(1);return B.find(b=>b.id===h)||B[0]}
+function drawNav(b){nav.innerHTML=B.map(x=>`<a href="#${x.id}" class="${x.locked?'lock':''}" aria-current="${x===b}">${x.n}${x.locked?' <small>locked</small>':''}</a>`).join('')}
+function abil(a){return a.map(([n,t,pct,d])=>`<div class="ab"><header><b>${n}</b>${t?`<em class="${t==='Kills most'?'k':''}">${t}</em>`:''}</header><p>${d}</p>${pct?`<div class="bar"><i style="width:${pct}%"></i></div><div class="bl">${pct}% of the damage raids took</div>`:''}</div>`).join('')}
+function drawBoss(b){
+const el=document.getElementById('boss');
+if(b.locked){el.innerHTML=`<h2>${b.n}</h2><div class="meta"><span>${b.room}</span><span>Behind the prison door</span></div><p class="lead">${b.lead}</p><div class="locked"><b>Not tonight, most likely.</b> The door needs the Brooch of the Wardens: all five shards from the open bosses plus the Intricate Filigree, which needs Honored with The Watchers. No guild had killed this boss as of 13 December, so these notes come from the game files and are a preview, not a plan.</div><div class="sec"><h3>What the game files list</h3><div class="abil">${abil(b.ab)}</div></div>`;return}
+const mine=me&&b.j[me]?`<div class="me"><h3>Your job</h3><div class="who">${nm(byId[me])} <small style="color:var(--mute);font-size:14px;font-weight:500">${byId[me].s} ${byId[me].c}</small></div><p>${b.j[me]}</p><p class="all">Everyone: ${b.all}</p></div>`:`<div class="hint">Pick your name at the top and your job for this fight shows here, highlighted in the list below.</div>`;
+const roles=ROLES.map(r=>{const ps=P.filter(p=>p.r===r&&p.g<3);return `<div class="role"><h4>${r==='Melee'?'Melee DPS':r==='Ranged'?'Ranged DPS':r+'s'}</h4>${ps.map(p=>`<div class="job${p.id===me?' on':''}"><div class="n">${nm(p)}<small>${p.s} ${p.c}</small></div><p>${b.j[p.id]}</p></div>`).join('')}</div>`}).join('');
+el.innerHTML=`<div class="top"><div><h2>${b.n}</h2><div class="meta"><span>${b.room}</span><span><b>${b.wipe}%</b> of week-1 pulls wiped</span><span>About <b>${b.kill}</b> a kill</span></div><p class="lead">${b.lead}</p><p class="hot"><b>Since the 10 December hotfix:</b> ${b.hot}</p><div class="vid"><h4>From your video</h4><ul>${b.vid.map(v=>`<li>${v}</li>`).join('')}</ul></div></div><div>${mine}<div class="rules">${b.rules.map(([t,d])=>`<div class="rule"><b>${t}</b><span>${d}</span></div>`).join('')}</div></div></div>
+<div class="sec"><h3>Who does what</h3><div class="jobs">${roles}</div><p class="all-r"><b>Everyone:</b> ${b.all}</p><p class="note">${nm(byId.hotse)} is on the bench: ${b.j.hotse.replace(/^Bench\. ?/,'')}</p></div>
+<div class="sec"><h3>Abilities, deadliest first</h3><div class="abil">${abil(b.ab)}</div><p class="note">Bars show each ability's share of all damage raids took in week-1 kill logs.</p></div>`;
+}
+function drawNight(){
+const w=document.getElementById('nightw');const open=B.filter(b=>!b.locked);
+if(!me){w.innerHTML=`<h2>Your night at a glance</h2><p class="sub">Pick your name at the top to get your job for all five bosses on one card, ready to keep open on a second screen.</p>`;return}
+const p=byId[me];
+w.innerHTML=`<h2>${nm(p)}'s night</h2><p class="sub">${p.s} ${p.c} · ${p.g===3?'Bench':'Group '+p.g} · ${p.k}</p><div class="scroll" style="margin-top:16px"><table class="stack"><thead><tr><th>Boss</th><th>Your job</th></tr></thead><tbody>${open.map(b=>`<tr><td><a href="#${b.id}" style="color:var(--acc)">${b.n}</a></td><td>${b.j[me]}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function drawRoster(){
+const g=[1,2,3].map(n=>`<div class="grp"><h4>${n===3?'Bench':'Group '+n}</h4>${P.filter(p=>p.g===n).map(p=>`<div class="pl"><div class="n">${nm(p)}<small>${p.s} ${p.c} · ${p.r}</small></div><p>${p.k}</p></div>`).join('')}</div>`).join('');
+document.getElementById('groups').innerHTML=g;
+document.getElementById('checks').innerHTML=CHECKS.map(([c,t,d])=>`<div class="ck ${c}"><b>${t}</b><span>${d}</span></div>`).join('');
+}
+function render(){const b=cur();drawPick();drawNav(b);drawBoss(b);drawNight()}
+window.addEventListener('hashchange',()=>{render();document.getElementById('boss').scrollIntoView({block:'start'})});
+drawRoster();render();
+}
+</script>
+</body>
+</html>
